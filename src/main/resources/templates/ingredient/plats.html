@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html th:with="tabTitle=${item.nom} + ' - Plats'" lang="fr">
+
+<head th:replace="~{_fragments/layout.html :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body>
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout.html :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-3">
+    <div class="row gy-4">
+
+      <!-- Colonne 1 -->
+      <div class="col-12 col-md-6">
+
+        <!-- Titre de la page -->
+        <h2 class="mb-2 text-center">Plats avec l'ingrédient</h2>
+        <h4 th:text="${item.nom}" class="mb-3 text-center">Nom de l'ingrédient</h4>
+
+        <!-- Champs cachés -->
+        <input type="hidden" id="idIngredient" th:value="${item.idIngredient}">
+
+        <!-- Ajustement en largeur -->
+        <div class="mt-lg-4 mx-auto" style="max-width: 25rem;">
+
+          <!-- Contenu asynchrone -->
+          <div id="async_content">
+
+            <!-- Affichage si liste non vide -->
+            <div th:if="${item.platIngredients.size() > 0}">
+
+              <!-- -->
+              <!-- Tableau contenant la liste des plats de l'ingrédient -->
+              <!-- -->
+              <table class="mt-2 mb-3 mx-auto table table-sm table-hover table-striped align-middle">
+                <thead class="table-success">
+                  <tr class="align-middle">
+                    <th>Nom</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="align-middle">
+                  <tr th:each="pi,status:${item.platIngredients}" th:object="${pi}">
+                    <td th:text="*{plat.nom}" th:title="*{plat.nom}" class="text-truncate"
+                      style="width: 50%; max-width: 0;">
+                    </td>
+                    <td th:text="|*{quantite} ${item.unite.abrev}|" class="text-end">
+                    </td>
+                    <td class=" py-0 text-center" style="font-size: 1.2rem;">
+                      <a title="Modifier"
+                        th:href="@{/ingredient/plat(idIngredient=${pi.idIngredient},idPlat=${pi.idPlat})}"
+                        class="text-secondary bi-pencil-square" style=" cursor:pointer;"></a>
+                      <a title="Supprimer" th:data-id="*{idPlat}" th:data-name="*{plat.nom}"
+                        onclick="confirm_delete(this)" class="text-secondary bi-trash3" style=" cursor:pointer;"></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table> <!-- Fin Tableau contenant la liste -->
+
+            </div> <!-- Fin Affichage si liste non vide -->
+
+            <!-- -->
+            <!-- Affichage si liste vide -->
+            <!-- -->
+            <div th:unless="${item.platIngredients.size() > 0}" class="my-5 text-center fw-semibold">
+              <span>Aucun élément trouvé !</span>
+            </div>
+
+            <!-- Message d'alerte -->
+            <div th:replace="~{_fragments/component.html :: alert}"></div>
+
+          </div> <!-- Fin Contenu asynchrone -->
+
+          <!-- Boutons en bas -->
+          <div class=" row mt-3">
+            <div class="col-5 offset-3  text-center">
+              <a th:href="@{/ingredient/list}" class="btn btn-outline-secondary">Fermer </a>
+            </div>
+            <div class="col text-end">
+              <a title="Ajouter" th:href="@{/ingredient/plat(idIngredient=${item.idIngredient})}"
+                class="btn btn-primary fw-bold px-3"><i class="bi-plus-lg"></i></a>
+            </div>
+          </div>
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2 -->
+      <div class="col-12 col-md-6">
+
+        <!-- Photo -->
+        <img class=" img-fluid" th:src="@{${@photos.path}}">
+
+      </div> <!-- Fin Colonne 2 -->
+
+    </div> <!-- Fin row -->
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout.html :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout.html :: bottom-scripts}"></th:block>
+
+  <!-- -->
+  <!-- Gestion de la suppression -->
+  <!-- -->
+  <div th:replace="~{_fragments/component.html :: confirm}"></div>
+  <script>
+    function confirm_delete(source) {
+      var idIngredient = document.getElementById('idIngredient').value;
+      var idPlat = source.getAttribute('data-id');
+      var name = source.getAttribute('data-name');
+      var html = "Confirmez-vous la suppression ?<br><strong>" + name + "</strong>";
+      show_modal_confirm(html, function () {
+        var data = { 'idPlat': idPlat, 'idIngredient': idIngredient }
+        $.post('[[@{/ingredient/removePlat}]]', data).done(function (html) {
+          $("#async_content").replaceWith(html);
+        });
+
+      });
+    }
+  </script> <!-- Fin Gestion de la suppression -->
+
+</body>
+
+</html>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ======================================================================
+     04/2025
+
+     renommer-projet
+	
+	 Copier le dossier qui contient ce fichier à la racine du projet à renommer.
+	 Si nécessaire modifier les paramètres.
+	 Exécuter la cible renommer-projet
+
+     E. Amblard
+     ====================================================================== -->
+<project name="renommer-projet" default="renommer-projet" basedir="..">
+	
+	
+	<property name="old.name" value="cantine"/>
+	<property name="new.name" value="exemple"/>
+	
+	<property name="old.name2" value="Cantine"/>
+	<property name="new.name2" value="Exemple"/>
+
+	<!-- Nom de ce fichier (sans le répertoire) -->
+	<basename file="${ant.file}" property="ant.file.name"/>		
+	
+	<fileset id="fs.move" dir="." >
+		<exclude name="**/${ant.file.name}"/>
+	</fileset>
+
+	<fileset id="fs.replace" dir="." >
+		<include name="**/.project"/>
+		<include name="**/.settings/**"/>
+		<include name="**/*.java"/>
+		<include name="**/*.properties"/>
+		<include name="**/*.json"/>
+		<include name="**/*.html"/>
+		<include name="**/*.xml"/>
+		<include name="**/*.bat"/>
+		<include name="**/*.sql"/>
+		<include name="build.gradle.kts"/>
+		<exclude name="**/${ant.file.name}"/>
+	</fileset>
+	
+	
+	<!-- ================================= 
+          target: renommer-projet              
+         ================================= -->
+	<target name="renommer-projet" description="Change project name">
+
+		<move todir="." >
+			<fileset refid="fs.move" />
+			<mapper type="regexp" from="(.*?)${old.name}(.*)" to="\1${new.name}\2" />
+		</move>
+		<move todir="." >
+			<fileset refid="fs.move" />
+			<mapper type="regexp" from="(.*)${old.name}(.*)" to="\1${new.name}\2" />
+		</move>
+
+		<move todir="." >
+			<fileset refid="fs.move" />
+			<mapper type="regexp" from="(.*?)${old.name2}(.*)" to="\1${new.name2}\2" />
+		</move>
+		<move todir="." >
+			<fileset refid="fs.move" />
+			<mapper type="regexp" from="(.*)${old.name2}(.*)" to="\1${new.name2}\2" />
+		</move>
+		
+		<replace token="${old.name}" value="${new.name}" summary="yes">
+			<fileset refid="fs.replace" />
+		</replace>
+		
+		<replace token="${old.name2}" value="${new.name2}" summary="yes">
+			<fileset refid="fs.replace" />
+		</replace>
+		
+		<replace token="Gestion de ${new.name2}" value="Gestion de ${old.name2}" summary="yes">
+			<fileset refid="fs.replace" />
+		</replace>
+
+	</target>
+
+	
+</project>

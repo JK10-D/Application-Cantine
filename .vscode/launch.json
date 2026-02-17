@@ -1,0 +1,15 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-StartWebServer<exemple>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "cantine.StartWebServer",
+      "projectName": "exemple",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env",
+      "encoding": "CP850"
+    }
+  ]
+}

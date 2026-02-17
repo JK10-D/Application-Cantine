@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html th:with="tabTitle='Menus'" lang="fr">
+
+<head th:replace="~{_fragments/layout.html :: head(${tabTitle}) }">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, ial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body>
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout.html :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-3">
+    <div class="row gy-4">
+
+      <!-- Colonne 1 -->
+      <div class="col-12 col-md-6">
+
+        <!-- Titre en haut de la page -->
+        <h2 class="mb-4 text-center">Menus</h2>
+
+        <!-- Ajustement en largeur -->
+        <div class="mx-auto" style="max-width: 30rem;">
+
+          <!-- Panneau de contrôle de la liste -->
+          <div class="row mx-auto gy-2 gx-0" th:object="${pagingMenu}">
+
+            <!-- Date Picker -->
+            <div class="col-6 col-sm-4 col-md-6 col-lg-4">
+              <input type="date" th:field="*{date}" onchange="change_date($(this).val())" class="form-control"
+                autofocus>
+            </div>
+
+            <!-- Bouton Ajouter -->
+            <div sec:authorize="hasRole('GESTION')" class="col d-flex justify-content-end">
+              <a th:href="@{/menu/form}" title="Ajouter" class="btn btn-primary fw-bold px-3"><i
+                  class="bi-plus-lg"></i></a>
+            </div>
+
+          </div> <!-- Fin Fragment Panneau de contrôle de la liste -->
+
+          <!-- Contenu asynchrone -->
+          <div id="async_content">
+
+            <!-- Affichage si liste non vide -->
+            <div th:if="${list.size() > 0}">
+
+              <!-- -->
+              <!-- Tableau contenant la liste -->
+              <!-- -->
+              <table class="mt-2 mb-3 mx-auto table table-sm table-hover table-striped align-middle">
+                <thead class="table-success">
+                  <tr class="align-middle">
+                    <th class="text-center">Date</th>
+                    <th class="text-center">Menu</th>
+                    <th sec:authorize="hasRole('GESTION')" class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="item:${list}" th:object="${item}" class="align-middle">
+                    <td
+                      th:text="|*{#temporals.dayOfWeekNameShort(dateRepas)}  *{#temporals.format(dateRepas, 'dd/MM yyyy')}|"
+                      class="text-center" style="width:15%; max-width: 0;"></td>
+                    <td style="width:61%; max-width: 0;">
+                      <div th:each="menuPlat : *{menuPlats}" th:text="${menuPlat.plat.nom}"
+                        th:title="${menuPlat.plat.nom}" class="text-truncate">
+                      </div>
+                    </td>
+                    <td sec:authorize="hasRole('GESTION')" class=" py-0 text-center" style="font-size: 1.2rem;">
+                      <a title="Modifier" th:href="@{/menu/form(id=*{idMenu})}"
+                        class="text-secondary bi-pencil-square"></a>&nbsp;
+                      <a title="Supprimer" th:data-id="*{idMenu}" th:data-name="*{dateRepas}"
+                        onclick="confirm_delete(this)" class="text-secondary bi-trash3" style=" cursor:pointer;"></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table> <!-- Fin Tableau contenant la liste -->
+
+              <!-- Barre de navigation entre les pages -->
+              <div
+                th:replace="~{ _fragments/component.html :: paging_navbar(@{/menu/list/content}, 'pagingMenu', '#async_content', true ) }">
+              </div>
+
+            </div> <!-- Fin Affichage si liste non vide -->
+
+            <!-- -->
+            <!-- Affichage si liste vide -->
+            <!-- -->
+            <div th:unless="${list.size() > 0}" class="my-5 text-center fw-semibold">
+              <span>Aucun élément trouvé !</span>
+            </div>
+
+            <!-- Message d'alerte -->
+            <div th:replace="~{_fragments/component.html :: alert}"></div>
+
+          </div> <!-- Fin Contenu asynchrone -->
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2 -->
+      <div class="col-12 col-md-6">
+
+        <!-- Photo -->
+        <img class=" img-fluid" th:src="@{${@photos.path}}">
+      </div> <!-- Fin Colonne 2 -->
+
+    </div><!-- Fin row -->
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- -->
+  <!-- Boîte modale de gestion de la suppression -->
+  <!-- -->
+  <div th:replace="~{ _fragments/component.html :: confirm_delete(@{/menu/delete}, '#async_content' ) }"></div>
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout.html :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout.html :: bottom-scripts}"></th:block>
+
+  <!-- Scripts spécifiques à cette page -->
+  <script>
+    function change_date(date) {
+      $.post("[[@{/menu/list/content}]]", { "date": date, "pageNum": -1 }).done(function (html) {
+        $('#async_content').replaceWith(html);
+      })
+    }
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html th:with="tabTitle='Plat pour Ingrédient'" lang="fr">
+
+<head th:replace="~{_fragments/layout.html :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body th:with="flagNew = ${item.pseudoId}==null">
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout.html :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-3">
+    <div class="row gy-4">
+
+      <!-- Colonne 1 -->
+      <div class=" col-12 col-md-6">
+
+        <!-- Titre en haut de la page -->
+        <h2 class="mb-2 text-center">Plat contenant l'ingrédient</h2>
+        <h3 th:text="${item.ingredient.nom}" class="mb-4 text-center">xxxx</h3>
+
+        <!-- Ajustement de la largeur -->
+        <div class="mt-lg-5 mx-auto" style="max-width: 25rem;">
+
+          <!-- Formulaire de saisie -->
+          <form th:action="@{/ingredient/plat}" th:object="${item}" method="post">
+
+            <!-- Champs cachés  -->
+            <input type="hidden" th:field="*{pseudoId}">
+            <input type="hidden" th:field="*{idIngredient}">
+
+            <!-- Type de plat-->
+            <dsiv class=" row my-4">
+              <div class="col-4 col-xl-3">
+                <label for="idTypePlat" class="col-form-label">Type plat</label>
+              </div>
+              <div class="col">
+                <select th:if="${flagNew}" id="idTypePlat" name="idTypePlat" onchange="refreshViewPlats()"
+                  class="form-select" th:readonly="${!flagNew}" style="max-width: 9rem;">
+                  <option th:each="typePlat : ${typePlats}" th:text="${typePlat.nom}"
+                    th:selected="${typePlat.idTypePlat}==${idTypePlat}" th:value="${typePlat.idTypePlat}"></option>>
+                </select>
+                <th:block th:unless="${flagNew}" th:text="*{plat.typePlat.nom}"> </th:block>
+              </div>
+            </dsiv>
+
+            <!-- Plat -->
+            <dsiv class=" row my-4">
+              <div class="col-4 col-xl-3">
+                <label for="idPlat" class="col-form-label">Plat <th:block th:if="${flagNew}">*</th:block>
+                </label>
+              </div>
+              <div class="col">
+                <th:block th:if="${flagNew}">
+                  <select id="selectPlats" name="idPlat" class="form-select">
+                    <option th:each="plat : ${plats}" th:text="${plat.nom}" th:selected="${plat.idPlat}==*{idPlat}"
+                      th:value="${plat.idPlat}"></option>>
+                  </select>
+                </th:block>
+                <th:block th:unless="${flagNew}">
+                  <span th:text="*{plat.nom}"></span>
+                  <input type="hidden" th:field="*{idPlat}">
+                </th:block>
+              </div>
+            </dsiv>
+
+            <!-- Quanité -->
+            <div class="row my-4">
+              <div class="col-4 col-xl-3">
+                <label for="quantite" class="col-form-label">Quantité *</label>
+              </div>
+              <div class="col">
+                <div class="input-group">
+                  <input type="number" th:field="*{quantite}" required min="0" step="0.001"
+                    class="form-control text-end nospin" style="max-width: 5rem;">
+                  <span th:text="*{ingredient.unite.abrev}" class="input-group-text"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Boutons en bas du formulaire -->
+            <div class="mt-4 text-center">
+              <input type="submit" class="btn btn-primary" value="Valider">
+              <a th:href="@{/ingredient/plats(id=${item.idIngredient})}" class="btn btn-outline-secondary">Fermer </a>
+            </div>
+
+          </form> <!-- Fin Formulaire de saisie -->
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2 -->
+      <div class="col-12 col-md-6">
+
+        <!-- Photo -->
+        <img class=" img-fluid" th:src="@{${@photos.path}}">
+
+      </div> <!-- Fin Colonne 2 -->
+
+    </div> <!-- Fin row -->
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- Message d'alerte -->
+  <div th:replace="~{_fragments/component.html :: alert}"></div>
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout.html :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout.html :: bottom-scripts}"></th:block>
+
+  <!-- Scripts spécifiques à la page -->
+  <script>
+
+    function refreshViewPlats() {
+      var params = { 'idTypePlat': $("#idTypePlat").val() };
+      $.post('[[@{/ingredient/platsDuType}]]', params).done(function (html) {
+        $("#selectPlats").replaceWith(html);
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>

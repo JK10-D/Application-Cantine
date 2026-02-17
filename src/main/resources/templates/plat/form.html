@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html th:with="tabTitle=${item.nom}!=null?${item.nom}:'Nouveau plat'" lang="fr">
+
+<head th:replace="~{_fragments/layout.html :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body>
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout.html :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-3">
+    <div class="row gy-4">
+
+      <!-- Colonne 1 -->
+      <div class=" col-12 col-md-5 offset-md-1">
+
+        <!-- Titre de la page -->
+        <h2 class="mb-4 text-center">Plat</h2>
+
+        <!-- Ajustement en largeur -->
+        <div class="mt-lg-5 mx-auto" style="max-width: 25rem;">
+
+          <!-- Formulaire de saisie -->
+          <form id="formPlat" th:action="@{/plat/form}" th:object="${item}" method="post">
+
+            <!-- Champ caché : id -->
+            <input type="hidden" th:field="*{idPlat}">
+
+            <!-- Nom -->
+            <div class="row my-4">
+              <div class="col-12 col-xl-4">
+                <label for="nom" class="col-form-label">Nom *</label>
+              </div>
+              <div class="col">
+                <input type="text" th:field="*{nom}" required autofocus minlength="3" maxlength="50"
+                  class="form-control">
+                <div th:errors="*{nom}" class="text-danger"></div>
+              </div>
+            </div>
+
+            <!-- Nb personnes -->
+            <div class="row my-4">
+              <div class="col-5 col-xl-4">
+                <label for="nbPersonnes" class="col-form-label">Nb personnes *</label>
+              </div>
+              <div class="col">
+                <input type="number" th:field="*{nbPersonnes}" required step="1" min="1"
+                  class="form-control text-center nospin" style="max-width: 5rem;">
+              </div>
+            </div>
+
+            <!-- Coût -->
+            <div class="row my-4">
+              <div class="col-5 col-xl-4">
+                <label for="cout" class="col-form-label">Coût *</label>
+              </div>
+              <div class="col">
+                <div class="input-group">
+                  <input type="number" th:field="*{cout}" required min="0" step="any"
+                    class="form-control text-end nospin" style="max-width: 5rem;">
+                  <span class="input-group-text">€</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Type de plat -->
+            <dsiv class="row my-4">
+              <div class="col-5 col-xl-4">
+                <label for="idTypePlat" class="col-form-label">Type de plat *</label>
+              </div>
+              <div class="col">
+                <select th:field="*{idTypePlat}" class="form-select" style="max-width: 9rem;">
+                  <option th:each="typePlat : ${typePlats}" th:text="${typePlat.nom}"
+                    th:selected="${typePlat.idTypePlat}==*{idTypePlat}" th:value="${typePlat.idTypePlat}"></option>>
+                </select>
+              </div>
+            </dsiv>
+
+            <!-- Boutons en bas du formulaire -->
+            <div class="mt-4 text-center">
+              <input type="submit" class="btn btn-primary" value="Valider">
+              <a th:href="@{/plat/list}" class="btn btn-outline-secondary">Fermer </a>
+            </div>
+
+          </form> <!-- Fin Formulaire de saisie -->
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2, -->
+      <div class="col-12 col-md-5">
+
+        <!-- Ajustement en largeur -->
+        <div class="mx-auto" style="max-width: 17rem;">
+
+          <!-- Ingrédients du plat -->
+          <table id="tableIngredients" class="table table-sm table-hover table-striped">
+            <thead class="table-success text-center">
+              <tr>
+                <th>Ingrédient</th>
+                <th>Quantité</th>
+                <td></td>
+              </tr>
+            </thead>
+            <tbody class="align-middle">
+              <tr th:each="platIngredient, status : ${item.platIngredients}">
+                <td th:text="${platIngredient.ingredient.nom}">Riz</td>
+                <td>
+                  <input type="hidden" form="formPlat" th:field="${item.platIngredients[__${status.index}__].idPlat}">
+                  <input type="hidden" form="formPlat"
+                    th:field="${item.platIngredients[__${status.index}__].idIngredient}">
+                  <div class="input-group">
+                    <input type="number" th:field="${item.platIngredients[__${status.index}__].quantite}" required
+                      min="0" step="0.001" form="formPlat" class="form-control text-end nospin"
+                      style="max-width: 4.5rem;">
+                    <span th:text="${platIngredient.ingredient.unite.abrev}" class="input-group-text d-inline-block"
+                      style="width: 2.5rem;"></span>
+                  </div>
+                </td>
+                <td>
+                  <a title="Supprimer" th:onclick="|removeIngredient(${platIngredient.idIngredient});|"
+                    class="text-secondary bi-trash3" style="cursor:pointer;"></a>
+                </td>
+              </tr>
+            </tbody>
+          </table> <!-- Fin Ingrédients du plat -->
+
+          <!-- Bouton Ajouter -->
+          <div class="text-end">
+            <button type="button" title="Ajouter" onclick="addIngredient(getElementById('selectIngredients').value )"
+              class="btn btn-primary fw-bold px-3">
+              <i class="bi-plus-lg"></i>
+            </button>
+          </div>
+
+          <!-- Choix de l'ingrédient à ajouter -->
+          <select id="selectIngredients" ondblclick="addIngredient(this.value)" class="form-select" size="6">
+            <option th:each="ingredient : ${ingredients}" th:text="${ingredient.nom}"
+              th:value="${ingredient.idIngredient}">
+            </option>
+          </select>
+
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 2 -->
+
+    </div> <!-- Fin row -->
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- Message d'alerte -->
+  <div th:replace="~{_fragments/component.html :: alert}"></div>
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout.html :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout.html :: bottom-scripts}"></th:block>
+
+  <!-- Scripts spécifiques à la page -->
+  <script>
+
+    function removeIngredient(idIngredient) {
+      var data = $("#formPlat").serializeArray();
+      data.push({ name: "idIngredient", value: idIngredient });
+      $.post('[[@{/plat/removeIngredient}]]', $.param(data)).done(function (html) {
+        $("#tableIngredients").replaceWith(html);
+      });
+    }
+
+    function addIngredient(idIngredient) {
+      if (idIngredient == '') return;
+      var data = $("#formPlat").serializeArray();
+      data.push({ name: "idIngredient", value: idIngredient });
+      $.post('[[@{/plat/addIngredient}]]', $.param(data)).done(function (html) {
+        $("#tableIngredients").replaceWith(html);
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>

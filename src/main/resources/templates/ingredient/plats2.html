@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html th:with="tabTitle=${item.nom} + ' - Plats'" lang="fr">
+
+<head th:replace="~{_fragments/layout.html :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body>
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout.html :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-3">
+    <div class="row gy-4">
+
+      <!-- Colonne 1 -->
+      <div class=" col-12 col-md-5 offset-md-2">
+
+        <!-- Titre de la page -->
+        <h2 class="mb-2 text-center">Plats avec l'ingrédient</h2>
+        <h4 th:text="${item.nom}" class="mb-3 text-center">Nom de l'ingrédient</h4>
+
+        <!-- Ajustement en largeur -->
+        <div class="mt-lg-4 mx-auto" style="max-width: 25rem;">
+
+          <!-- Formulaire de saisie -->
+          <form id="formIngredient" th:action="@{/ingredient/v2/savePlats}" method="post" th:object="${item}">
+
+            <input type="hidden" th:field="*{idIngredient}">
+            <input type="hidden" th:field="*{idUnite}">
+
+            <!-- Affichage si liste non vide -->
+            <div th:if="*{platIngredients.size() > 0}">
+
+              <!-- -->
+              <!-- Tableau contenant la liste des plats de l'ingrédient -->
+              <!-- -->
+              <table class="mt-2 mb-3 mx-auto table table-sm table-hover table-striped align-middle">
+                <thead class="table-success">
+                  <tr class="align-middle">
+                    <th>Nom</th>
+                    <th>Quantité</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="align-middle">
+                  <tr th:each="pi,status:*{platIngredients}" th:object="${pi}">
+                    <td th:text="*{plat.nom}" th:title="*{plat.nom}" class="text-truncate"
+                      style="width: 50%; max-width: 0;">
+                    </td>
+                    <td>
+                      <div class="input-group">
+                        <input type="number" th:field="${item.platIngredients[__${status.index}__].quantite}" required
+                          min="0" step="0.001" class="form-control text-end nospin" style="max-width: 4.5rem;">
+                        <span th:text="${item.unite.abrev}" class="input-group-text d-inline-block"
+                          style="width: 2.5rem;"></span>
+                      </div>
+                      <input type="hidden" th:field="${item.platIngredients[__${status.index}__].idPlat}">
+                      <input type="hidden" th:field="${item.platIngredients[__${status.index}__].idIngredient}">
+                    </td>
+                    <td class=" py-0 text-center" style="font-size: 1.2rem;">
+                      <a title="Supprimer" th:onclick="|removePlat(*{idPlat})|" class="text-secondary bi-trash3"
+                        style=" cursor:pointer;"></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table> <!-- Fin Tableau contenant la liste -->
+
+            </div> <!-- Fin Affichage si liste non vide -->
+
+            <!-- -->
+            <!-- Affichage si liste vide -->
+            <!-- -->
+            <div th:unless="*{platIngredients.size() > 0}" class="my-5 text-center fw-semibold">
+              <span>Aucun élément trouvé !</span>
+            </div>
+
+            <!-- Message d'alerte -->
+            <div th:replace="~{_fragments/component.html :: alert}"></div>
+
+            <!-- Boutons en bas du formulaire -->
+            <div class="mt-4 text-center">
+              <input type="submit" class="btn btn-primary" value="Valider">
+              <a th:href="@{/ingredient/list}" class="btn btn-outline-secondary">Fermer </a>
+            </div>
+
+          </form> <!-- Fin Formulaire de saisie -->
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2 -->
+      <div class="col-12 col-md-4">
+
+        <!-- Ajustement en largeur -->
+        <div class="mx-auto" style="max-width: 17rem;">
+
+          <h6 class="text-center mt-0 mb-4">Plats à ajouter</h6>
+
+          <!-- Panneau de contrôle de la liste -->
+          <div class="row">
+
+            <!-- Liste des types de plats-->
+            <div class="col-6">
+              <select id="idTypePlat" name="idTypePlat" onchange="refreshViewPlats()" class="form-select"
+                style="max-width: 9rem;">
+                <option th:each="typePlat : ${typePlats}" th:text="${typePlat.nom}"
+                  th:selected="${typePlat.idTypePlat}==${idTypePlat}" th:value="${typePlat.idTypePlat}"></option>>
+              </select>
+            </div>
+
+            <!-- Bouton Ajouter -->
+            <form class="col text-end ">
+              <button type="button" title="Ajouter" th:onclick="|addPlat( getElementById('selectPlats').value )|"
+                class="btn btn-primary fw-bold px-3"><i class="bi-plus-lg"></i></button>
+            </form>
+
+          </div>
+
+          <!-- Liste des plats du type séléectionné-->
+          <select id="selectPlats" ondblclick="addPlat(this.value)" class="form-select mt-2" size="10"
+            style="max-width: 19rem;">
+            <option th:each="plat : ${plats}" th:text="${plat.nom}" th:value="${plat.idPlat}"></option>>
+          </select>
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 2 -->
+
+    </div> <!-- Fin row -->
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- Message d'alerte -->
+  <div th:replace="~{_fragments/component.html :: alert}"></div>
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout.html :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout.html :: bottom-scripts}"></th:block>
+
+  <!-- Scripts spécifiques à la page -->
+  <script>
+
+
+    function refreshViewPlats() {
+      var params = { 'idTypePlat': $("#idTypePlat").val() };
+      $.post('[[@{/ingredient/v2/platsDuType}]]', params).done(function (html) {
+        $("#selectPlats").replaceWith(html);
+      });
+    }
+
+    function removePlat(idPlat) {
+      var data = $("#formIngredient").serializeArray();
+      data.push({ name: "idPlat", value: idPlat });
+      $.post('[[@{/ingredient/v2/removePlat}]]', $.param(data)).done(function (html) {
+        $("#formIngredient").replaceWith(html);
+      });
+    }
+
+    function addPlat(idPlat) {
+      if (idPlat == '') return;
+      var data = $("#formIngredient").serializeArray();
+      data.push({ name: "idPlat", value: idPlat });
+      $.post('[[@{/ingredient/v2/addPlat}]]', $.param(data)).done(function (html) {
+        $("#formIngredient").replaceWith(html);
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html th:with="tabTitle=${item.dateRepas}?'Menu '+${#temporals.format(item.dateRepas, 'dd/MM/yyyy')}:'Nouveau menu'"
+  lang="fr">
+
+<head th:replace="~{_fragments/layout.html :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body>
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout.html :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-3">
+    <div class="row gy-4">
+
+      <!-- Colonne 1 -->
+      <div class=" col-12 col-md-5 offset-md-1">
+
+        <!-- Titre de la page -->
+        <h2 class="mb-4 text-center">Menu</h2>
+
+        <!-- Ajustement en largeur -->
+        <div class="mt-lg-5 mx-auto" style="max-width: 25rem;">
+
+          <!-- Formulaire de saisie -->
+          <form id="formMenu" th:action="@{/menu/form}" th:object="${item}" method="post">
+
+            <!-- Champ caché : id -->
+            <input type="hidden" th:field="*{idMenu}">
+
+            <!-- Date -->
+            <div class="row my-4">
+              <div class="col-5 col-xl-4">
+                <label for="dateRepas" class="col-form-label">Date *</label>
+              </div>
+              <div class="col-6 col-xl-5">
+                <input type="date" th:field="*{dateRepas}" required autofocus class="form-control">
+                <div th:errors="*{dateRepas}" class="text-danger"></div>
+              </div>
+            </div>
+
+            <!-- Effectif -->
+            <div class="row my-4">
+              <div class="col-5 col-xl-4">
+                <label for="effectif" class="col-form-label">Effectif *</label>
+              </div>
+              <div class="col">
+                <input type="number" th:field="*{effectif}" required step="1" min="0"
+                  class="form-control text-center nospin" style="max-width: 5rem;">
+              </div>
+            </div>
+
+            <!-- Plats du menu -->
+            <table id="tablePlats" class="mt-2 mb-3 mx-auto table table-sm table-hover table-striped align-middle">
+              <thead class="table-success">
+                <tr class="align-middle">
+                  <th>Type</th>
+                  <th>Plat</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="menuPlat, status:${item.menuPlats}" class="align-middle">
+                  <td th:text="${menuPlat.plat.typePlat.nom}" class="text-truncate" style="width: 21%; max-width: 0;">
+                  </td>
+                  <td th:text="${menuPlat.plat.nom}" th:title="${menuPlat.plat.nom}" class="text-truncate"
+                    style="width:60%; max-width: 0;"></td>
+                  <td class=" py-0 text-center" style="font-size: 1.2rem;">
+                    <input type="hidden" th:field="${item.menuPlats[__${status.index}__].idMenu}">
+                    <input type="hidden" th:field="${item.menuPlats[__${status.index}__].idPlat}">
+                    <a title="Supprimer" th:onclick="|removePlat(${menuPlat.idPlat});|" class="text-secondary bi-trash3"
+                      style=" cursor:pointer;"></a>
+                  </td>
+                </tr>
+              </tbody>
+            </table> <!-- Fin Plats du menu -->
+
+            <!-- Boutons en bas du formulaire -->
+            <div class="mt-4 text-center">
+              <input type="submit" class="btn btn-primary" value="Valider">
+              <a th:href="@{/menu/list}" class="btn btn-outline-secondary">Fermer </a>
+            </div>
+
+          </form> <!-- Fin Formulaire de saisie -->
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2  -->
+      <div class="col-12 col-md-5">
+
+        <!-- Ajustement en largeur -->
+        <div class="mx-auto" style="max-width: 17rem;">
+
+          <h6 class="text-center mt-0 mb-4">Plats à ajouter</h6>
+
+          <!-- Panneau de contrôle de la liste -->
+          <div class="row">
+
+            <!-- Liste des types de plats-->
+            <div class="col-6">
+              <select id="idTypePlat" name="idTypePlat" onchange="refreshViewPlats()" class="form-select"
+                style="max-width: 9rem;">
+                <option th:each="typePlat : ${typePlats}" th:text="${typePlat.nom}"
+                  th:selected="${typePlat.idTypePlat}==${idTypePlat}" th:value="${typePlat.idTypePlat}"></option>>
+              </select>
+            </div>
+
+            <!-- Bouton Ajouter -->
+            <form class="col text-end ">
+              <button type="button" title="Ajouter" onclick="addPlat(getElementById('selectPlats').value)"
+                class="btn btn-primary fw-bold px-3"><i class="bi-plus-lg"></i></button>
+            </form>
+
+          </div>
+
+          <!-- Liste des plats du type séléectionné-->
+          <select id="selectPlats" ondblclick="addPlat(this.value);" class="form-select mt-2" size="10"
+            style="max-width: 19rem;">
+            <option th:each="plat : ${plats}" th:text="${plat.nom}" th:value="${plat.idPlat}"></option>>
+          </select>
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 2 -->
+
+    </div> <!-- Fin row -->
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- Message d'alerte -->
+  <div th:replace="~{_fragments/component.html :: alert}"></div>
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout.html :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout.html :: bottom-scripts}"></th:block>
+
+  <!-- Scripts spécifiques à la page -->
+  <script>
+
+    function refreshViewPlats() {
+      var params = { 'idTypePlat': $("#idTypePlat").val() };
+      $.post('[[@{/menu/platsDuType}]]', params).done(function (html) {
+        $("#selectPlats").replaceWith(html);
+      });
+    }
+
+    function addPlat(idPlat) {
+      if (idPlat == '') return;
+      var data = $("#formMenu").serializeArray();
+      data.push({ name: "idPlat", value: idPlat });
+      $.post('[[@{/menu/addPlat}]]', $.param(data)).done(function (html) {
+        $("#tablePlats").replaceWith(html);
+      });
+    }
+
+    function removePlat(idPlat) {
+      console.log("removePlat", idPlat);
+      var data = $("#formMenu").serializeArray();
+      data.push({ name: "idPlat", value: idPlat });
+      $.post('[[@{/menu/removePlat}]]', $.param(data)).done(function (html) {
+        $("#tablePlats").replaceWith(html);
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>
